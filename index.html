@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的像素小屋</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container" aria-label="我的像素小屋">
+        <div id="loading-screen" aria-live="polite">
+            <div id="loading-panel">
+                <p id="loading-message">树一欢迎回来。</p>
+                <div id="pixel-cake" aria-hidden="true">
+                    <span class="cake-leaf leaf-left"></span>
+                    <span class="cake-leaf leaf-right"></span>
+                    <span class="cake-strawberry berry-one"></span>
+                    <span class="cake-strawberry berry-two"></span>
+                    <span class="cake-strawberry berry-three"></span>
+                    <span class="cake-cream"></span>
+                    <span class="cake-body"></span>
+                    <span class="cake-layer"></span>
+                </div>
+                <div id="loading-bar">
+                    <div id="loading-progress"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="danmaku-container"></div>
+        <div id="future-letter" style="display:none;">
+            <button id="future-letter-envelope" type="button" onclick="openFutureLetter()">
+                <img id="future-letter-icon" src="assets/envelope.PNG" alt="来自昨天的信">
+            </button>
+            <div id="future-letter-paper" style="display:none;">
+                <img src="assets/展示.PNG" alt="信纸">
+                <div id="future-letter-content">
+                    <h3>来自昨天的你</h3>
+                    <p id="future-letter-text"></p>
+                    <audio id="future-letter-audio" controls style="display:none;"></audio>
+                </div>
+            </div>
+        </div>
+
+        <!-- 背景图 -->
+        <img src="assets/bg.png" id="bg" alt="温暖的像素小屋背景">
+
+        <!-- 所有可互动的切图 -->
+        <img src="assets/dog.PNG" id="dog" class="interactable" alt="小狗" role="button" tabindex="0">
+        <img src="assets/girl.PNG" id="girl" class="interactable" alt="女孩" role="button" tabindex="0">
+        <img src="assets/suitcase.PNG" id="suitcase" class="interactable" alt="行李箱" role="button" tabindex="0">
+        <img src="assets/heart-lock.PNG" id="heart-lock" class="interactable" alt="心形锁" role="button" tabindex="0">
+        <img src="assets/calendar.PNG" id="calendar" class="interactable" alt="日历" role="button" tabindex="0">
+        <img src="assets/gift-box.PNG" id="gift-box" class="interactable" alt="礼物盒" role="button" tabindex="0">
+
+        <!-- 对话框 UI -->
+        <div id="dialog-box" aria-live="polite">
+            <p id="dialog-text"></p>
+        </div>
+
+        <div id="modal-overlay">
+            <div id="modal-dog" class="modal-content dog-profile">
+                <h2>小狗档案</h2>
+                <textarea id="dog-notes" placeholder="记录关于小狗的提醒事项 (如: 记得打疫苗, 买狗粮)..."></textarea>
+                <button class="close-btn" onclick="saveDogNotes()">保存并关闭</button>
+            </div>
+
+            <div id="modal-calendar" class="modal-content">
+                <div class="calendar-stage">
+                    <h2 id="calendar-title"></h2>
+                    <div class="calendar-weekdays">
+                        <span>日</span>
+                        <span>一</span>
+                        <span>二</span>
+                        <span>三</span>
+                        <span>四</span>
+                        <span>五</span>
+                        <span>六</span>
+                    </div>
+                    <div id="calendar-grid"></div>
+                </div>
+                <div id="calendar-record-area" style="display:none;">
+                    <h3 id="record-date-title"></h3>
+                    <textarea id="calendar-input" placeholder="写下今天的记录..."></textarea>
+                    <audio id="calendar-audio" controls style="display:none;"></audio>
+                    <button class="close-btn" onclick="saveCalendarRecord()">保存记录</button>
+                </div>
+                <button class="close-btn" id="close-calendar-btn" onclick="closeModal()">关闭日历</button>
+            </div>
+
+            <div id="modal-ticket" class="modal-content">
+                <div id="ticket-stage">
+                    <img src="assets/ticket.PNG" class="modal-img" alt="机票">
+                    <div id="ticket-sync-text">
+                        <span id="ticket-passenger-text"></span>
+                        <span id="ticket-destination-text"></span>
+                    </div>
+                    <img id="ticket-upload-preview" alt="机票附图预览">
+                    <button id="ticket-upload-btn" type="button" onclick="handleTicketImageButton()">
+                        <img src="assets/打开.PNG" alt="上传图片">
+                    </button>
+                    <input type="file" id="ticket-image-input" accept="image/*" multiple hidden>
+                </div>
+                <div id="ticket-photo-viewer" style="display:none;">
+                    <div id="ticket-photo-list"></div>
+                    <button class="close-btn" type="button" onclick="closeTicketPhoto()">收起照片</button>
+                </div>
+                <div class="ticket-fields">
+                    <label>Passenger: <input type="text" id="ticket-passenger" value="Lauren" oninput="syncTicketText()"></label>
+                    <label>Destination: <input type="text" id="ticket-destination" value="Okinawa, Japan" oninput="syncTicketText()"></label>
+                </div>
+                <div id="ticket-folder">
+                    <h3>机票夹</h3>
+                    <p id="ticket-save-status"></p>
+                    <div id="ticket-records"></div>
+                </div>
+                <div class="ticket-actions">
+                    <button class="close-btn" onclick="startNewTicket()">新增机票</button>
+                    <button class="close-btn" onclick="saveTicket()">保存机票</button>
+                </div>
+            </div>
+
+            <div id="modal-diary" class="modal-content">
+                <img src="assets/diary-book.PNG" class="modal-img" id="diary-cover" alt="日记本封面">
+                <div id="diary-pages" style="display:none; position: relative;">
+                    <img src="assets/letter-paper.PNG" class="modal-img" alt="信纸">
+                    <div id="diary-sync-text"></div>
+                    <textarea id="diary-input" placeholder="致自己..." oninput="syncDiaryText()"></textarea>
+                </div>
+                <button class="close-btn" onclick="closeDiaryAndSave()">合上并保存到今天</button>
+            </div>
+
+            <div id="modal-gift" class="modal-content">
+                <img src="assets/envelope.PNG" class="modal-img" id="envelope-img" alt="信封">
+                <textarea id="gift-input" style="display:none;" placeholder="写给明天的礼物留言..."></textarea>
+                <div id="gift-recorder">
+                    <button id="record-btn" type="button" onclick="toggleGiftRecording()">
+                        <img src="assets/录音.PNG" alt="录音">
+                    </button>
+                    <span id="record-status">点击录音</span>
+                    <audio id="gift-audio-preview" controls style="display:none;"></audio>
+                </div>
+                <button class="close-btn" onclick="sendGiftToTomorrow()">寄给明天</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
